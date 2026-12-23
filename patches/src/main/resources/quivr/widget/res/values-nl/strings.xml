@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quivr_menu_widget_label">Studentenmenu</string>
+    <string name="quivr_menu_widget_description">Dagelijks menu van je studentenrestaurant uit Quivr</string>
+    <string name="quivr_menu_widget_config_title">Kies studentenrestaurant</string>
+    <string name="quivr_menu_widget_config_subtitle">Kies welk studentenrestaurant op je startscherm getoond wordt</string>
+    <string name="quivr_menu_widget_config_search_hint">Zoek restaurants…</string>
+    <string name="quivr_menu_widget_config_show_fixed">Toon vaste gerechten</string>
+    <string name="quivr_menu_widget_config_veggie_first">Vegetarische &amp; vegan gerechten eerst tonen</string>
+    <string name="quivr_menu_widget_config_refresh">Vernieuwen</string>
+    <string name="quivr_menu_widget_config_save">Widget opslaan</string>
+    <string name="quivr_menu_widget_config_open_quivr">Open Quivr om in te loggen</string>
+    <string name="quivr_menu_widget_config_loading">Studentenrestaurants laden…</string>
+    <string name="quivr_menu_widget_config_empty">Geen restaurants gevonden voor jouw instelling.</string>
+    <string name="quivr_menu_widget_config_error">Kan restaurants niet laden. Controleer je verbinding en tik op Vernieuwen.</string>
+    <string name="quivr_menu_widget_config_signin_needed">Open Quivr eenmaal terwijl je ingelogd bent zodat de widget je restaurants kan ophalen, kom daarna terug en tik op Vernieuwen.</string>
+    <string name="quivr_menu_widget_config_pick_one">Selecteer een restaurant</string>
+    <string name="quivr_menu_widget_section_daily">Dagmenu</string>
+    <string name="quivr_menu_widget_section_fixed">Vast menu</string>
+    <string name="quivr_menu_widget_badge_veggie">Veggie</string>
+    <string name="quivr_menu_widget_badge_vegan">Vegan</string>
+    <string name="quivr_menu_widget_today">Vandaag</string>
+    <string name="quivr_menu_widget_tomorrow">Morgen</string>
+    <string name="quivr_menu_widget_yesterday">Gisteren</string>
+    <string name="quivr_menu_widget_loading">Menu laden…</string>
+    <string name="quivr_menu_widget_no_dishes">Geen menu beschikbaar voor deze dag.</string>
+    <string name="quivr_menu_widget_closed_or_unknown">Openingsuren onbekend</string>
+    <string name="quivr_menu_widget_tap_configure">Tik op het tandwiel om een restaurant te kiezen.</string>
+    <string name="quivr_menu_widget_sign_in_prompt">Open Quivr om in te loggen en het menu te synchroniseren.</string>
+    <string name="quivr_menu_widget_error">Kan menu niet laden. Tik op vernieuwen.</string>
+    <string name="quivr_menu_widget_cd_prev">Vorige dag</string>
+    <string name="quivr_menu_widget_cd_next">Volgende dag</string>
+    <string name="quivr_menu_widget_cd_refresh">Menu vernieuwen</string>
+    <string name="quivr_menu_widget_cd_settings">Widgetinstellingen</string>
+</resources>

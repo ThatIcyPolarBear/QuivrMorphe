@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quivr_menu_widget_label">Student Menu</string>
+    <string name="quivr_menu_widget_description">Daily student restaurant menu from Quivr</string>
+    <string name="quivr_menu_widget_config_title">Choose Student Restaurant</string>
+    <string name="quivr_menu_widget_config_subtitle">Select which restaurant menu to display on your homescreen</string>
+    <string name="quivr_menu_widget_config_search_hint">Search restaurants…</string>
+    <string name="quivr_menu_widget_config_show_fixed">Show fixed menu dishes</string>
+    <string name="quivr_menu_widget_config_veggie_first">Show vegetarian &amp; vegan dishes first</string>
+    <string name="quivr_menu_widget_config_refresh">Refresh</string>
+    <string name="quivr_menu_widget_config_save">Add Widget</string>
+    <string name="quivr_menu_widget_config_open_quivr">Open Quivr to sign in</string>
+    <string name="quivr_menu_widget_config_loading">Loading student restaurants…</string>
+    <string name="quivr_menu_widget_config_empty">No restaurants found for your institution.</string>
+    <string name="quivr_menu_widget_config_error">Could not load restaurants. Check your connection and tap Refresh.</string>
+    <string name="quivr_menu_widget_config_signin_needed">Open Quivr once while signed in so the widget can load your campus restaurants, then come back and tap Refresh.</string>
+    <string name="quivr_menu_widget_config_pick_one">Please select a restaurant</string>
+    <string name="quivr_menu_widget_section_daily">Daily menu</string>
+    <string name="quivr_menu_widget_section_fixed">Fixed menu</string>
+    <string name="quivr_menu_widget_badge_veggie">Veggie</string>
+    <string name="quivr_menu_widget_badge_vegan">Vegan</string>
+    <string name="quivr_menu_widget_today">Today</string>
+    <string name="quivr_menu_widget_tomorrow">Tomorrow</string>
+    <string name="quivr_menu_widget_yesterday">Yesterday</string>
+    <string name="quivr_menu_widget_loading">Loading menu…</string>
+    <string name="quivr_menu_widget_no_dishes">No menu available for this day.</string>
+    <string name="quivr_menu_widget_closed_or_unknown">Opening hours unavailable</string>
+    <string name="quivr_menu_widget_tap_configure">Tap the gear icon to choose a restaurant.</string>
+    <string name="quivr_menu_widget_sign_in_prompt">Open Quivr to sign in and sync your menu.</string>
+    <string name="quivr_menu_widget_error">Could not load menu. Tap refresh.</string>
+    <string name="quivr_menu_widget_cd_prev">Previous day</string>
+    <string name="quivr_menu_widget_cd_next">Next day</string>
+    <string name="quivr_menu_widget_cd_refresh">Refresh menu</string>
+    <string name="quivr_menu_widget_cd_settings">Widget settings</string>
+</resources>
