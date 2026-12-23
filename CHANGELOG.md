@@ -1,3 +1,9 @@
+## [1.0.1-dev.1](https://github.com/ThatIcyPolarBear/QuivrMorphe/compare/v1.0.0...v1.0.1-dev.1) (2026-12-23)
+
+### 🚀 Updated App Support
+
+* Add support for Quivr 9.2.3 ([cad856e](https://github.com/ThatIcyPolarBear/QuivrMorphe/commit/cad856eca534c1812a1df7c28d58394aaa40e45f))
+
 ## 1.0.0 (2026-12-23)
 
 ### ✨ New Features

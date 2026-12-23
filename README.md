@@ -17,11 +17,11 @@ Click the button below, or manually add this repository URL to Morphe Manager: `
 ## Patches list
 
 <!-- PATCHES_START -->
-> **[v1.0.0](https://github.com/ThatIcyPolarBear/QuivrMorphe/releases/tag/v1.0.0)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`main`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1 patch** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.1-dev.1](https://github.com/ThatIcyPolarBear/QuivrMorphe/releases/tag/v1.0.1-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1 patch** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Quivr**](PATCHES.md#quivr-bekulappmobile) | 1 | `9.2.1` | [`be.kulapp.mobile`](https://play.google.com/store/apps/details?id=be.kulapp.mobile) |
+| 1 | [**Quivr**](PATCHES.md#quivr-bekulappmobile) | 1 | `9.2.3`, `9.2.1` | [`be.kulapp.mobile`](https://play.google.com/store/apps/details?id=be.kulapp.mobile) |
 <!-- PATCHES_END -->
 
 ### Building locally
