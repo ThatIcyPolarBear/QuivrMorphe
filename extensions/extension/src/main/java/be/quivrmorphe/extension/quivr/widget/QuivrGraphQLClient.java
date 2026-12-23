@@ -279,11 +279,11 @@ public final class QuivrGraphQLClient {
     private static String buildDefaultXQuivrHeader(Context context) {
         try {
             PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            String versionName = pi.versionName != null ? pi.versionName : "9.2.1";
+            String versionName = pi.versionName != null ? pi.versionName : "9.2.3";
             long versionCode = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
             return "Android/" + versionName + "/" + versionCode;
         } catch (Exception e) {
-            return "Android/9.2.1/1563";
+            return "Android/9.2.3/1569";
         }
     }
 
