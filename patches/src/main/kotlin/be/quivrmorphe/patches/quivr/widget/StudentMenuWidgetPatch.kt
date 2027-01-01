@@ -183,7 +183,7 @@ private fun registerManifestComponents() {
         if (application.elementByAttributeOrNull("android:name", SERVICE_CLASS) == null) {
             application.appendChild("service") {
                 setAttribute("android:name", SERVICE_CLASS)
-                setAttribute("android:exported", "false")
+                setAttribute("android:exported", "true")
                 setAttribute("android:permission", "android.permission.BIND_REMOTEVIEWS")
             }
         }

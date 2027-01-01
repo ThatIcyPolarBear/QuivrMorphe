@@ -14,7 +14,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * RemoteViewsService supplying the scrollable list of student restaurant dishes for a widget.
+ * RemoteViewsService supplying the scrollable list of student restaurant dishes for a widget
+ * (used on Android 11 and below; Android 12+ binds items directly via RemoteCollectionItems).
  */
 public class StudentMenuRemoteViewsService extends RemoteViewsService {
 
@@ -24,6 +25,73 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
                 ? intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
                 : AppWidgetManager.INVALID_APPWIDGET_ID;
         return new MenuRemoteViewsFactory(getApplicationContext(), appWidgetId);
+    }
+
+    static RemoteViews buildRowRemoteView(Context context, MenuModels.WidgetRow row) {
+        if (row.viewType == MenuModels.WidgetRow.TYPE_HEADER) {
+            int layoutId = WidgetResources.layout(context, "quivr_menu_widget_section_header");
+            RemoteViews rv = new RemoteViews(context.getPackageName(), layoutId);
+            int titleId = WidgetResources.id(context, "quivr_widget_section_title");
+            rv.setTextViewText(titleId, row.headerTitle);
+            return rv;
+        }
+
+        int layoutId = WidgetResources.layout(context, "quivr_menu_widget_item");
+        RemoteViews rv = new RemoteViews(context.getPackageName(), layoutId);
+
+        MenuModels.DishItem dish = row.dish;
+        int rootId = WidgetResources.id(context, "quivr_widget_item_root");
+        int nameId = WidgetResources.id(context, "quivr_widget_dish_name");
+        int badgeId = WidgetResources.id(context, "quivr_widget_dish_badge");
+        int priceId = WidgetResources.id(context, "quivr_widget_dish_price");
+
+        rv.setTextViewText(nameId, dish.name);
+
+        if (dish.vegan) {
+            rv.setTextViewText(
+                    badgeId,
+                    WidgetResources.getString(context, "quivr_menu_widget_badge_vegan", "Vegan")
+            );
+            rv.setViewVisibility(badgeId, View.VISIBLE);
+            int veganColorId = WidgetResources.color(context, "quivr_widget_badge_vegan");
+            if (veganColorId != 0) {
+                rv.setTextColor(badgeId, context.getColor(veganColorId));
+            }
+        } else if (dish.vegetarian) {
+            rv.setTextViewText(
+                    badgeId,
+                    WidgetResources.getString(context, "quivr_menu_widget_badge_veggie", "Veggie")
+            );
+            rv.setViewVisibility(badgeId, View.VISIBLE);
+            int veggieColorId = WidgetResources.color(context, "quivr_widget_badge_veggie");
+            if (veggieColorId != 0) {
+                rv.setTextColor(badgeId, context.getColor(veggieColorId));
+            }
+        } else {
+            rv.setViewVisibility(badgeId, View.GONE);
+        }
+
+        if (dish.priceText != null && !dish.priceText.isEmpty()) {
+            rv.setTextViewText(priceId, dish.priceText);
+            rv.setViewVisibility(priceId, View.VISIBLE);
+        } else {
+            rv.setViewVisibility(priceId, View.GONE);
+        }
+
+        rv.setOnClickFillInIntent(rootId, new Intent());
+        return rv;
+    }
+
+    static long getRowStableId(MenuModels.WidgetRow row, int position) {
+        String key;
+        if (row.viewType == MenuModels.WidgetRow.TYPE_HEADER) {
+            key = "hdr_" + row.headerTitle;
+        } else {
+            key = row.dish.id.isEmpty() ? row.dish.name : row.dish.id;
+        }
+        return (((long) row.viewType) << 48)
+                | (((long) (key.hashCode() & 0xFFFFFFFFL)) << 12)
+                | (position & 0xFFFL);
     }
 
     private static final class MenuRemoteViewsFactory implements RemoteViewsFactory {
@@ -93,59 +161,7 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
             if (position < 0 || position >= rows.size()) {
                 return null;
             }
-            MenuModels.WidgetRow row = rows.get(position);
-            if (row.viewType == MenuModels.WidgetRow.TYPE_HEADER) {
-                int layoutId = WidgetResources.layout(context, "quivr_menu_widget_section_header");
-                RemoteViews rv = new RemoteViews(context.getPackageName(), layoutId);
-                int titleId = WidgetResources.id(context, "quivr_widget_section_title");
-                rv.setTextViewText(titleId, row.headerTitle);
-                return rv;
-            }
-
-            int layoutId = WidgetResources.layout(context, "quivr_menu_widget_item");
-            RemoteViews rv = new RemoteViews(context.getPackageName(), layoutId);
-
-            MenuModels.DishItem dish = row.dish;
-            int rootId = WidgetResources.id(context, "quivr_widget_item_root");
-            int nameId = WidgetResources.id(context, "quivr_widget_dish_name");
-            int badgeId = WidgetResources.id(context, "quivr_widget_dish_badge");
-            int priceId = WidgetResources.id(context, "quivr_widget_dish_price");
-
-            rv.setTextViewText(nameId, dish.name);
-
-            if (dish.vegan) {
-                rv.setTextViewText(
-                        badgeId,
-                        WidgetResources.getString(context, "quivr_menu_widget_badge_vegan", "Vegan")
-                );
-                rv.setViewVisibility(badgeId, View.VISIBLE);
-                int veganColorId = WidgetResources.color(context, "quivr_widget_badge_vegan");
-                if (veganColorId != 0) {
-                    rv.setTextColor(badgeId, context.getColor(veganColorId));
-                }
-            } else if (dish.vegetarian) {
-                rv.setTextViewText(
-                        badgeId,
-                        WidgetResources.getString(context, "quivr_menu_widget_badge_veggie", "Veggie")
-                );
-                rv.setViewVisibility(badgeId, View.VISIBLE);
-                int veggieColorId = WidgetResources.color(context, "quivr_widget_badge_veggie");
-                if (veggieColorId != 0) {
-                    rv.setTextColor(badgeId, context.getColor(veggieColorId));
-                }
-            } else {
-                rv.setViewVisibility(badgeId, View.GONE);
-            }
-
-            if (dish.priceText != null && !dish.priceText.isEmpty()) {
-                rv.setTextViewText(priceId, dish.priceText);
-                rv.setViewVisibility(priceId, View.VISIBLE);
-            } else {
-                rv.setViewVisibility(priceId, View.GONE);
-            }
-
-            rv.setOnClickFillInIntent(rootId, new Intent());
-            return rv;
+            return buildRowRemoteView(context, rows.get(position));
         }
 
         @Override
@@ -163,11 +179,7 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
             if (position < 0 || position >= rows.size()) {
                 return position;
             }
-            MenuModels.WidgetRow row = rows.get(position);
-            if (row.viewType == MenuModels.WidgetRow.TYPE_HEADER) {
-                return ("hdr_" + row.headerTitle).hashCode();
-            }
-            return (row.dish.id.isEmpty() ? row.dish.name : row.dish.id).hashCode();
+            return getRowStableId(rows.get(position), position);
         }
 
         @Override

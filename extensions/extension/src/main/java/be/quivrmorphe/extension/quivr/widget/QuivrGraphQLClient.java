@@ -134,7 +134,7 @@ public final class QuivrGraphQLClient {
             setStartOfDay(startCal);
 
             Calendar endCal = Calendar.getInstance();
-            endCal.add(Calendar.DAY_OF_YEAR, 7);
+            endCal.add(Calendar.DAY_OF_YEAR, 10);
             setEndOfDay(endCal);
 
             JSONObject timeRange = new JSONObject();
