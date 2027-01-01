@@ -12,4 +12,8 @@
     <color name="quivr_widget_badge_veggie">#FF2E7D32</color>
     <color name="quivr_widget_badge_vegan">#FF1B5E20</color>
     <color name="quivr_widget_divider">#14000000</color>
+    <color name="quivr_widget_fav_bg">#FFFFF8E1</color>
+    <color name="quivr_widget_fav_border">#FFE6A100</color>
+    <color name="quivr_widget_fav_star">#FFE6A100</color>
+    <color name="quivr_widget_fav_star_off">#805A6478</color>
 </resources>

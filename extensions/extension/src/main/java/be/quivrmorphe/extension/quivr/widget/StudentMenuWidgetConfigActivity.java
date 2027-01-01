@@ -18,6 +18,7 @@ import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.ProgressBar;
@@ -32,6 +33,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishNotifier;
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishPrefs;
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishScheduler;
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishesActivity;
 
 /**
  * Configuration Activity shown when adding or reconfiguring the Quivr Student Menu homescreen widget.
@@ -58,6 +64,7 @@ public class StudentMenuWidgetConfigActivity extends Activity {
     private Button saveBtn;
     private CheckBox showFixedCheckbox;
     private CheckBox veggieFirstCheckbox;
+    private CheckBox favNotifyCheckbox;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -96,6 +103,37 @@ public class StudentMenuWidgetConfigActivity extends Activity {
         saveBtn = findViewById(WidgetResources.id(this, "quivr_config_save"));
         showFixedCheckbox = findViewById(WidgetResources.id(this, "quivr_config_show_fixed"));
         veggieFirstCheckbox = findViewById(WidgetResources.id(this, "quivr_config_veggie_first"));
+
+        View favSection = findViewById(WidgetResources.id(this, "quivr_config_fav_section"));
+        favNotifyCheckbox = findViewById(WidgetResources.id(this, "quivr_config_fav_notify"));
+        Button manageFavsBtn = findViewById(WidgetResources.id(this, "quivr_config_manage_favs"));
+        if (favSection != null && FavoriteDishPrefs.isPatchEnabled(this)) {
+            favSection.setVisibility(View.VISIBLE);
+            if (favNotifyCheckbox != null) {
+                favNotifyCheckbox.setChecked(FavoriteDishPrefs.isNotificationsEnabled(this));
+                favNotifyCheckbox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                        FavoriteDishPrefs.setNotificationsEnabled(StudentMenuWidgetConfigActivity.this, isChecked);
+                        if (isChecked) {
+                            FavoriteDishNotifier.ensureNotificationChannel(StudentMenuWidgetConfigActivity.this);
+                            FavoriteDishScheduler.scheduleDailyCheck(StudentMenuWidgetConfigActivity.this);
+                        } else {
+                            FavoriteDishScheduler.cancelScheduledCheck(StudentMenuWidgetConfigActivity.this);
+                            FavoriteDishNotifier.cancelNotification(StudentMenuWidgetConfigActivity.this);
+                        }
+                    }
+                });
+            }
+            if (manageFavsBtn != null) {
+                manageFavsBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        startActivity(new Intent(StudentMenuWidgetConfigActivity.this, FavoriteDishesActivity.class));
+                    }
+                });
+            }
+        }
 
         // Restore existing config when reconfiguring an already-placed widget.
         selectedRestaurantId = WidgetPrefs.getWidgetRestaurantId(this, appWidgetId);
@@ -178,6 +216,9 @@ public class StudentMenuWidgetConfigActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (favNotifyCheckbox != null && FavoriteDishPrefs.isPatchEnabled(this)) {
+            favNotifyCheckbox.setChecked(FavoriteDishPrefs.isNotificationsEnabled(this));
+        }
         // If user just went to Quivr to sign in and came back, reload automatically.
         if (allRestaurants.isEmpty() && WidgetPrefs.hasCredentials(this)) {
             loadRestaurantsFromNetwork();

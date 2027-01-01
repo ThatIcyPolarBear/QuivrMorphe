@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="quivr_fav_bg">#FFF9FAFC</color>
+    <color name="quivr_fav_surface">#FFFFFFFF</color>
+    <color name="quivr_fav_chip_bg">#FFE3ECFF</color>
+    <color name="quivr_fav_border">#1F0056D6</color>
+    <color name="quivr_fav_text_primary">#FF121826</color>
+    <color name="quivr_fav_text_secondary">#FF5A6478</color>
+    <color name="quivr_fav_accent">#FF0056D6</color>
+    <color name="quivr_fav_on_accent">#FFFFFFFF</color>
+    <color name="quivr_fav_gold_accent">#FFE6A100</color>
+    <color name="quivr_fav_gold_bg">#FFFFF8E1</color>
+    <color name="quivr_fav_danger">#FFC62828</color>
+    <color name="quivr_fav_divider">#14000000</color>
+</resources>

@@ -29,6 +29,7 @@ public final class WidgetPrefs {
 
     private static final String KEY_RESTAURANTS_JSON = "cache_restaurants_json";
     private static final String KEY_FAV_RESTAURANT_ID = "fav_restaurant_id";
+    private static final String KEY_FAV_RESTAURANT_NAME = "fav_restaurant_name";
 
     private static final String PREFIX_WIDGET_RESTO_ID = "widget_resto_id_";
     private static final String PREFIX_WIDGET_RESTO_NAME = "widget_resto_name_";
@@ -161,8 +162,37 @@ public final class WidgetPrefs {
         }
     }
 
+    public static void saveFavoriteRestaurant(Context context, String restaurantId, String restaurantName) {
+        if (restaurantId == null || restaurantId.isEmpty()) {
+            return;
+        }
+        SharedPreferences.Editor ed = prefs(context).edit();
+        ed.putString(KEY_FAV_RESTAURANT_ID, restaurantId);
+        if (restaurantName != null && !restaurantName.isEmpty()) {
+            ed.putString(KEY_FAV_RESTAURANT_NAME, restaurantName);
+        }
+        ed.apply();
+    }
+
     public static String getFavoriteRestaurantId(Context context) {
         return prefs(context).getString(KEY_FAV_RESTAURANT_ID, "");
+    }
+
+    public static String getFavoriteRestaurantName(Context context) {
+        SharedPreferences p = prefs(context);
+        String name = p.getString(KEY_FAV_RESTAURANT_NAME, "");
+        if (!name.isEmpty()) {
+            return name;
+        }
+        String id = getFavoriteRestaurantId(context);
+        if (id != null && !id.isEmpty()) {
+            for (MenuModels.RestaurantInfo info : getCachedRestaurants(context)) {
+                if (id.equals(info.id) && !info.name.isEmpty()) {
+                    return info.name;
+                }
+            }
+        }
+        return "";
     }
 
     public static void saveRestaurantMenu(Context context, MenuModels.RestaurantMenu menu) {

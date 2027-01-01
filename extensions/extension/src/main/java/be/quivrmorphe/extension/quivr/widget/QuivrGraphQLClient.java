@@ -44,7 +44,7 @@ public final class QuivrGraphQLClient {
                     + "restaurants(ids: $ids) { "
                     + "id name "
                     + "dishes(timeRange: $timeRange) { "
-                    + "id day name prices discountedPrice imageUrl vegetarian vegan fixed allergens daily "
+                    + "id day name prices discountedPrice imageUrl vegetarian vegan fixed allergens daily favorite "
                     + "} "
                     + "openingHours(timeRange: $timeRange) { data { openFrom openUntil } day } "
                     + "} "

@@ -32,4 +32,8 @@
     <string name="quivr_menu_widget_cd_next">Next day</string>
     <string name="quivr_menu_widget_cd_refresh">Refresh menu</string>
     <string name="quivr_menu_widget_cd_settings">Widget settings</string>
+    <string name="quivr_menu_widget_cd_favorite">Toggle favorite dish</string>
+    <string name="quivr_menu_widget_section_favorites">★ Favorites</string>
+    <string name="quivr_menu_widget_config_fav_notify">Notify when favorite dish is served today</string>
+    <string name="quivr_menu_widget_config_manage_favs">Manage favorite dishes &amp; alerts</string>
 </resources>

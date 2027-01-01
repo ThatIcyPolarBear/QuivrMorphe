@@ -32,4 +32,8 @@
     <string name="quivr_menu_widget_cd_next">Volgende dag</string>
     <string name="quivr_menu_widget_cd_refresh">Menu vernieuwen</string>
     <string name="quivr_menu_widget_cd_settings">Widgetinstellingen</string>
+    <string name="quivr_menu_widget_cd_favorite">Favoriet gerecht aan/uit</string>
+    <string name="quivr_menu_widget_section_favorites">★ Favorieten</string>
+    <string name="quivr_menu_widget_config_fav_notify">Melding wanneer een favoriet gerecht vandaag op het menu staat</string>
+    <string name="quivr_menu_widget_config_manage_favs">Favoriete gerechten &amp; meldingen beheren</string>
 </resources>

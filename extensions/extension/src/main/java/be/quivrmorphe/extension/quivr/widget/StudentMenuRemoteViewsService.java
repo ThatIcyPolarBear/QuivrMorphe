@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishPrefs;
 
 /**
  * RemoteViewsService supplying the scrollable list of student restaurant dishes for a widget
@@ -28,6 +31,14 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
     }
 
     static RemoteViews buildRowRemoteView(Context context, MenuModels.WidgetRow row) {
+        return buildRowRemoteView(context, row, FavoriteDishPrefs.isPatchEnabled(context));
+    }
+
+    static RemoteViews buildRowRemoteView(
+            Context context,
+            MenuModels.WidgetRow row,
+            boolean favoritesEnabled
+    ) {
         if (row.viewType == MenuModels.WidgetRow.TYPE_HEADER) {
             int layoutId = WidgetResources.layout(context, "quivr_menu_widget_section_header");
             RemoteViews rv = new RemoteViews(context.getPackageName(), layoutId);
@@ -41,9 +52,11 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
 
         MenuModels.DishItem dish = row.dish;
         int rootId = WidgetResources.id(context, "quivr_widget_item_root");
+        int contentId = WidgetResources.id(context, "quivr_widget_dish_content");
         int nameId = WidgetResources.id(context, "quivr_widget_dish_name");
         int badgeId = WidgetResources.id(context, "quivr_widget_dish_badge");
         int priceId = WidgetResources.id(context, "quivr_widget_dish_price");
+        int favBtnId = WidgetResources.id(context, "quivr_widget_dish_fav_btn");
 
         rv.setTextViewText(nameId, dish.name);
 
@@ -78,7 +91,49 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
             rv.setViewVisibility(priceId, View.GONE);
         }
 
-        rv.setOnClickFillInIntent(rootId, new Intent());
+        int normalBgId = WidgetResources.drawable(context, "quivr_widget_item_bg");
+        int favBgId = WidgetResources.drawable(context, "quivr_widget_item_fav_bg");
+        if (favoritesEnabled && row.isFavorite && favBgId != 0) {
+            rv.setInt(rootId, "setBackgroundResource", favBgId);
+        } else if (normalBgId != 0) {
+            rv.setInt(rootId, "setBackgroundResource", normalBgId);
+        }
+
+        if (favoritesEnabled && favBtnId != 0) {
+            rv.setViewVisibility(favBtnId, View.VISIBLE);
+            int starRes = WidgetResources.drawable(
+                    context,
+                    row.isFavorite ? "quivr_widget_ic_star_filled" : "quivr_widget_ic_star_outline"
+            );
+            if (starRes != 0) {
+                rv.setImageViewResource(favBtnId, starRes);
+            }
+
+            Intent toggleIntent = new Intent();
+            toggleIntent.putExtra(
+                    StudentMenuWidgetProvider.EXTRA_ITEM_ACTION,
+                    StudentMenuWidgetProvider.ITEM_ACTION_TOGGLE_FAV
+            );
+            toggleIntent.putExtra(StudentMenuWidgetProvider.EXTRA_DISH_NAME, dish.name);
+            toggleIntent.putExtra(StudentMenuWidgetProvider.EXTRA_DISH_ID, dish.id);
+            rv.setOnClickFillInIntent(favBtnId, toggleIntent);
+
+            Intent openIntent = new Intent();
+            openIntent.putExtra(
+                    StudentMenuWidgetProvider.EXTRA_ITEM_ACTION,
+                    StudentMenuWidgetProvider.ITEM_ACTION_OPEN_APP
+            );
+            if (contentId != 0) {
+                rv.setOnClickFillInIntent(contentId, openIntent);
+            } else {
+                rv.setOnClickFillInIntent(rootId, openIntent);
+            }
+        } else {
+            if (favBtnId != 0) {
+                rv.setViewVisibility(favBtnId, View.GONE);
+            }
+            rv.setOnClickFillInIntent(rootId, new Intent());
+        }
         return rv;
     }
 
@@ -135,6 +190,11 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
 
             String dailyHeader = WidgetResources.getString(context, "quivr_menu_widget_section_daily", "Daily menu");
             String fixedHeader = WidgetResources.getString(context, "quivr_menu_widget_section_fixed", "Fixed menu");
+            boolean favoritesEnabled = FavoriteDishPrefs.isPatchEnabled(context);
+            Set<String> favKeys = favoritesEnabled ? FavoriteDishPrefs.getFavoriteDishKeys(context) : null;
+            String favHeader = favoritesEnabled
+                    ? WidgetResources.getString(context, "quivr_menu_widget_section_favorites", "★ Favorites")
+                    : null;
 
             rows.addAll(MenuModels.buildRowsForDay(
                     menu,
@@ -142,7 +202,9 @@ public class StudentMenuRemoteViewsService extends RemoteViewsService {
                     showFixed,
                     veggieFirst,
                     dailyHeader,
-                    fixedHeader
+                    fixedHeader,
+                    favKeys,
+                    favHeader
             ));
         }
 

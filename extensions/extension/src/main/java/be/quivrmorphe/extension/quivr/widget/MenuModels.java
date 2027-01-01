@@ -9,6 +9,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishPrefs;
 
 /**
  * Data models and JSON serialization for Quivr student restaurants and menus.
@@ -170,6 +173,7 @@ public final class MenuModels {
         public final boolean vegan;
         public final boolean fixed;
         public final boolean daily;
+        public final boolean favorite;
 
         public DishItem(
                 String id,
@@ -181,6 +185,20 @@ public final class MenuModels {
                 boolean fixed,
                 boolean daily
         ) {
+            this(id, day, name, priceText, vegetarian, vegan, fixed, daily, false);
+        }
+
+        public DishItem(
+                String id,
+                String day,
+                String name,
+                String priceText,
+                boolean vegetarian,
+                boolean vegan,
+                boolean fixed,
+                boolean daily,
+                boolean favorite
+        ) {
             this.id = id == null ? "" : id;
             this.day = normalizeDate(day);
             this.name = name == null ? "" : name.trim();
@@ -189,6 +207,7 @@ public final class MenuModels {
             this.vegan = vegan;
             this.fixed = fixed;
             this.daily = daily;
+            this.favorite = favorite;
         }
 
         public JSONObject toJson() throws JSONException {
@@ -201,6 +220,7 @@ public final class MenuModels {
             obj.put("vegan", vegan);
             obj.put("fixed", fixed);
             obj.put("daily", daily);
+            obj.put("favorite", favorite);
             return obj;
         }
 
@@ -213,7 +233,8 @@ public final class MenuModels {
                     obj.optBoolean("vegetarian", false),
                     obj.optBoolean("vegan", false),
                     obj.optBoolean("fixed", false),
-                    obj.optBoolean("daily", false)
+                    obj.optBoolean("daily", false),
+                    obj.optBoolean("favorite", false)
             );
         }
 
@@ -225,8 +246,9 @@ public final class MenuModels {
             boolean vegan = obj.optBoolean("vegan", false);
             boolean fixed = obj.optBoolean("fixed", false);
             boolean daily = obj.optBoolean("daily", false);
+            boolean favorite = obj.optBoolean("favorite", false);
             String priceText = formatDishPrice(obj);
-            return new DishItem(id, day, name, priceText, vegetarian, vegan, fixed, daily);
+            return new DishItem(id, day, name, priceText, vegetarian, vegan, fixed, daily, favorite);
         }
     }
 
@@ -297,19 +319,25 @@ public final class MenuModels {
         public final int viewType;
         public final String headerTitle;
         public final DishItem dish;
+        public final boolean isFavorite;
 
-        private WidgetRow(int viewType, String headerTitle, DishItem dish) {
+        private WidgetRow(int viewType, String headerTitle, DishItem dish, boolean isFavorite) {
             this.viewType = viewType;
             this.headerTitle = headerTitle;
             this.dish = dish;
+            this.isFavorite = isFavorite;
         }
 
         public static WidgetRow header(String title) {
-            return new WidgetRow(TYPE_HEADER, title, null);
+            return new WidgetRow(TYPE_HEADER, title, null, false);
         }
 
         public static WidgetRow dish(DishItem dish) {
-            return new WidgetRow(TYPE_DISH, null, dish);
+            return new WidgetRow(TYPE_DISH, null, dish, false);
+        }
+
+        public static WidgetRow dish(DishItem dish, boolean isFavorite) {
+            return new WidgetRow(TYPE_DISH, null, dish, isFavorite);
         }
     }
 
@@ -321,21 +349,41 @@ public final class MenuModels {
             String dailyHeader,
             String fixedHeader
     ) {
+        return buildRowsForDay(menu, isoDate, showFixedDishes, veggieFirst, dailyHeader, fixedHeader, null, null);
+    }
+
+    public static List<WidgetRow> buildRowsForDay(
+            RestaurantMenu menu,
+            String isoDate,
+            boolean showFixedDishes,
+            boolean veggieFirst,
+            String dailyHeader,
+            String fixedHeader,
+            Set<String> favoriteDishKeys,
+            String favoritesHeader
+    ) {
         if (menu == null || menu.dishes.isEmpty()) {
             return Collections.emptyList();
         }
+        List<DishItem> favoriteList = new ArrayList<>();
         List<DishItem> dailyList = new ArrayList<>();
         List<DishItem> fixedList = new ArrayList<>();
+
+        boolean hasFavoriteKeys = favoriteDishKeys != null && !favoriteDishKeys.isEmpty();
 
         for (DishItem dish : menu.dishes) {
             boolean matchesDate = isoDate.equals(dish.day) || (dish.fixed && dish.day.isEmpty());
             if (!matchesDate) {
                 continue;
             }
-            if (dish.fixed && !dish.daily) {
-                if (showFixedDishes) {
-                    fixedList.add(dish);
-                }
+            boolean isFixedOnly = dish.fixed && !dish.daily;
+            if (isFixedOnly && !showFixedDishes) {
+                continue;
+            }
+            if (hasFavoriteKeys && favoriteDishKeys.contains(FavoriteDishPrefs.normalizeDishName(dish.name))) {
+                favoriteList.add(dish);
+            } else if (isFixedOnly) {
+                fixedList.add(dish);
             } else {
                 dailyList.add(dish);
             }
@@ -350,19 +398,31 @@ public final class MenuModels {
                     return Integer.compare(scoreB, scoreA);
                 }
             };
+            Collections.sort(favoriteList, vegComparator);
             Collections.sort(dailyList, vegComparator);
             Collections.sort(fixedList, vegComparator);
         }
 
         List<WidgetRow> rows = new ArrayList<>();
-        boolean showSectionHeaders = !dailyList.isEmpty() && !fixedList.isEmpty();
+        int nonEmptySections = (favoriteList.isEmpty() ? 0 : 1)
+                + (dailyList.isEmpty() ? 0 : 1)
+                + (fixedList.isEmpty() ? 0 : 1);
+        boolean showSectionHeaders = nonEmptySections > 1;
 
+        if (!favoriteList.isEmpty()) {
+            if (showSectionHeaders && favoritesHeader != null && !favoritesHeader.isEmpty()) {
+                rows.add(WidgetRow.header(favoritesHeader));
+            }
+            for (DishItem d : favoriteList) {
+                rows.add(WidgetRow.dish(d, true));
+            }
+        }
         if (!dailyList.isEmpty()) {
             if (showSectionHeaders) {
                 rows.add(WidgetRow.header(dailyHeader));
             }
             for (DishItem d : dailyList) {
-                rows.add(WidgetRow.dish(d));
+                rows.add(WidgetRow.dish(d, false));
             }
         }
         if (!fixedList.isEmpty()) {
@@ -370,7 +430,7 @@ public final class MenuModels {
                 rows.add(WidgetRow.header(fixedHeader));
             }
             for (DishItem d : fixedList) {
-                rows.add(WidgetRow.dish(d));
+                rows.add(WidgetRow.dish(d, false));
             }
         }
         return rows;
