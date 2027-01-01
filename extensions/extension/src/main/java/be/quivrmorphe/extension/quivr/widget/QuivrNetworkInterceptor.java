@@ -10,6 +10,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishNotifier;
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishPrefs;
+import be.quivrmorphe.extension.quivr.favorites.FavoriteGraphQLProcessor;
 import okhttp3.Interceptor;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -31,6 +34,7 @@ public final class QuivrNetworkInterceptor implements Interceptor {
         boolean isQuivrGraphQl = isQuivrGraphQlUrl(url);
 
         Context context = QuivrWidgetHook.getContext();
+        JSONObject reqJson = null;
         if (isQuivrGraphQl && context != null) {
             try {
                 WidgetPrefs.saveAuthHeaders(
@@ -45,6 +49,19 @@ public final class QuivrNetworkInterceptor implements Interceptor {
                 );
             } catch (Throwable t) {
                 Log.w(TAG, "Failed capturing request headers", t);
+            }
+
+            if (FavoriteDishPrefs.isPatchEnabled(context)) {
+                reqJson = FavoriteGraphQLProcessor.tryReadRequestJson(request);
+                Response handled = FavoriteGraphQLProcessor.handleMutationIfApplicable(
+                        context,
+                        chain,
+                        request,
+                        reqJson
+                );
+                if (handled != null) {
+                    return handled;
+                }
             }
         }
 
@@ -62,8 +79,16 @@ public final class QuivrNetworkInterceptor implements Interceptor {
                 if (response.isSuccessful()) {
                     ResponseBody peeked = response.peekBody(MAX_PEEK_BYTES);
                     String bodyStr = peeked.string();
-                    if (bodyStr != null && (bodyStr.contains("\"restaurants\"") || bodyStr.contains("\"favRestaurant\""))) {
-                        processGraphQlResponse(context, bodyStr);
+                    if (bodyStr != null) {
+                        if (bodyStr.contains("\"restaurants\"") || bodyStr.contains("\"favRestaurant\"")) {
+                            processGraphQlResponse(context, bodyStr);
+                        }
+                        if (FavoriteDishPrefs.isPatchEnabled(context)) {
+                            String rewritten = FavoriteGraphQLProcessor.rewriteGraphQlResponseIfNeeded(context, bodyStr);
+                            if (rewritten != null) {
+                                response = FavoriteGraphQLProcessor.replaceResponseBody(response, rewritten);
+                            }
+                        }
                     }
                 }
             } catch (Throwable t) {
@@ -89,14 +114,10 @@ public final class QuivrNetworkInterceptor implements Interceptor {
                 return;
             }
 
-            // Capture favorite restaurant ID from Settings query if present.
-            JSONObject settings = data.optJSONObject("settings");
-            if (settings != null) {
-                JSONObject fav = settings.optJSONObject("favRestaurant");
-                if (fav != null) {
-                    WidgetPrefs.saveFavoriteRestaurantId(context, fav.optString("id", ""));
-                }
-            }
+            // Capture favorite restaurant ID & name from Settings or SetUserSettings responses.
+            captureFavRestaurantObject(context, data.optJSONObject("settings"));
+            captureFavRestaurantObject(context, data.optJSONObject("setUserSettings"));
+            captureFavRestaurantObject(context, data.optJSONObject("editSettings"));
 
             // Capture restaurants list and/or restaurant detail menus.
             JSONArray restaurantsArr = data.optJSONArray("restaurants");
@@ -121,6 +142,12 @@ public final class QuivrNetworkInterceptor implements Interceptor {
                     hasDishes = true;
                     MenuModels.RestaurantMenu menu = MenuModels.RestaurantMenu.fromGraphQlJson(item, now);
                     WidgetPrefs.saveRestaurantMenu(context, menu);
+                    if (FavoriteDishPrefs.isPatchEnabled(context)) {
+                        for (MenuModels.DishItem d : menu.dishes) {
+                            FavoriteDishPrefs.syncServerFavorite(context, d.name, d.favorite);
+                        }
+                        FavoriteDishNotifier.checkAndNotifyFromMenu(context, menu, false);
+                    }
                 }
             }
 
@@ -134,6 +161,20 @@ public final class QuivrNetworkInterceptor implements Interceptor {
                 StudentMenuWidgetProvider.refreshAllWidgetsFromCache(context);
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void captureFavRestaurantObject(Context context, JSONObject container) {
+        if (container == null) {
+            return;
+        }
+        JSONObject fav = container.optJSONObject("favRestaurant");
+        if (fav != null) {
+            WidgetPrefs.saveFavoriteRestaurant(
+                    context,
+                    fav.optString("id", ""),
+                    fav.optString("name", "")
+            );
         }
     }
 }

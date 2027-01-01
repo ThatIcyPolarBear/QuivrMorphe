@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quivr_fav_activity_title">Favoriete gerechten</string>
+    <string name="quivr_fav_activity_subtitle">Favoriete gerechten staan bovenaan het menu en worden gemarkeerd in Quivr en de widget</string>
+    <string name="quivr_fav_notif_section_title">Dagelijkse meldingen</string>
+    <string name="quivr_fav_notif_switch_label">Melding wanneer je favoriete restaurant vandaag een favoriet gerecht serveert</string>
+    <string name="quivr_fav_notif_time_label">Dagelijkse controletijd</string>
+    <string name="quivr_fav_perm_missing">Meldingstoestemming is niet verleend. Sta meldingen toe om meldingen voor favoriete gerechten te ontvangen.</string>
+    <string name="quivr_fav_grant_perm">Meldingen toestaan</string>
+    <string name="quivr_fav_no_resto_hint">Nog geen favoriet restaurant gesynchroniseerd. Houd een restaurant ingedrukt in Quivr om het als favoriet in te stellen.</string>
+    <string name="quivr_fav_resto_label">Favoriet restaurant: %s</string>
+    <string name="quivr_fav_check_now">Controleer menu van vandaag</string>
+    <string name="quivr_fav_check_no_favorites">Voeg eerst minstens één favoriet gerecht toe.</string>
+    <string name="quivr_fav_check_no_resto">Stel eerst een favoriet restaurant in binnen Quivr.</string>
+    <string name="quivr_fav_check_found">Favoriet gerecht gevonden vandaag! Melding verstuurd.</string>
+    <string name="quivr_fav_check_none">Geen van je favoriete gerechten staat vandaag op het menu.</string>
+    <string name="quivr_fav_list_section_title">Opgeslagen favoriete gerechten</string>
+    <string name="quivr_fav_add_hint">Naam van gerecht toevoegen…</string>
+    <string name="quivr_fav_add_btn">Toevoegen</string>
+    <string name="quivr_fav_empty_list">Nog geen favoriete gerechten. Tik op een gerecht in Quivr en druk op het hartje, of tik op de ster in de widget.</string>
+    <string name="quivr_fav_close">Klaar</string>
+    <string name="quivr_fav_cd_remove">Favoriet gerecht verwijderen</string>
+    <string name="quivr_fav_notif_channel_name">Favoriete gerechten</string>
+    <string name="quivr_fav_notif_channel_desc">Meldingen wanneer je favoriete restaurant vandaag een favoriet gerecht serveert</string>
+    <string name="quivr_fav_notif_title_single">Favoriet gerecht bij %s!</string>
+    <string name="quivr_fav_notif_title_multi">%1$d favoriete gerechten bij %2$s!</string>
+    <string name="quivr_fav_notif_action_manage">Beheren</string>
+    <string name="quivr_fav_notif_action_mute">Uitzetten</string>
+    <string name="quivr_fav_notif_disabled_toast">Meldingen voor favoriete gerechten uitgezet</string>
+    <string name="quivr_fav_notif_perm_title">Favoriete gerechten</string>
+    <string name="quivr_fav_notif_perm_explanation">Ontvang een melding wanneer je favoriete restaurant vandaag een favoriet gerecht serveert.</string>
+    <string name="quivr_fav_shortcut_short">Favoriete gerechten</string>
+    <string name="quivr_fav_shortcut_long">Favoriete gerechten &amp; meldingen</string>
+</resources>

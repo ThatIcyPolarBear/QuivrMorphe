@@ -26,12 +26,15 @@ private val STATIC_RESOURCE_FILES = listOf(
     "res/drawable/quivr_widget_header_bg.xml",
     "res/drawable/quivr_widget_chip_bg.xml",
     "res/drawable/quivr_widget_item_bg.xml",
+    "res/drawable/quivr_widget_item_fav_bg.xml",
     "res/drawable/quivr_widget_button_primary.xml",
     "res/drawable/quivr_widget_input_bg.xml",
     "res/drawable/quivr_widget_ic_refresh.xml",
     "res/drawable/quivr_widget_ic_settings.xml",
     "res/drawable/quivr_widget_ic_prev.xml",
     "res/drawable/quivr_widget_ic_next.xml",
+    "res/drawable/quivr_widget_ic_star_filled.xml",
+    "res/drawable/quivr_widget_ic_star_outline.xml",
     "res/layout/quivr_menu_widget.xml",
     "res/layout/quivr_menu_widget_item.xml",
     "res/layout/quivr_menu_widget_section_header.xml",
@@ -170,6 +173,9 @@ private fun registerManifestComponents() {
                     }
                     appendChild("action") {
                         setAttribute("android:name", "be.quivrmorphe.quivr.ACTION_WIDGET_TODAY")
+                    }
+                    appendChild("action") {
+                        setAttribute("android:name", "be.quivrmorphe.quivr.ACTION_WIDGET_ITEM_CLICK")
                     }
                 }
 

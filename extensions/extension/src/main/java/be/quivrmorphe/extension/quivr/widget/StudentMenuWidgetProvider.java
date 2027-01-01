@@ -1,5 +1,6 @@
 package be.quivrmorphe.extension.quivr.widget;
 
+import android.annotation.TargetApi;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -16,8 +17,13 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishNotifier;
+import be.quivrmorphe.extension.quivr.favorites.FavoriteDishPrefs;
+import be.quivrmorphe.extension.quivr.favorites.InAppMenuHighlighter;
 
 /**
  * Android homescreen AppWidgetProvider displaying the daily student restaurant menu from Quivr.
@@ -27,6 +33,13 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_PREV_DAY = "be.quivrmorphe.quivr.ACTION_WIDGET_PREV_DAY";
     public static final String ACTION_NEXT_DAY = "be.quivrmorphe.quivr.ACTION_WIDGET_NEXT_DAY";
     public static final String ACTION_TODAY = "be.quivrmorphe.quivr.ACTION_WIDGET_TODAY";
+    public static final String ACTION_ITEM_CLICK = "be.quivrmorphe.quivr.ACTION_WIDGET_ITEM_CLICK";
+
+    public static final String EXTRA_ITEM_ACTION = "quivr_item_action";
+    public static final String ITEM_ACTION_TOGGLE_FAV = "toggle_fav";
+    public static final String ITEM_ACTION_OPEN_APP = "open_app";
+    public static final String EXTRA_DISH_NAME = "quivr_dish_name";
+    public static final String EXTRA_DISH_ID = "quivr_dish_id";
 
     private static final int MAX_INLINE_COLLECTION_ITEMS = 60;
     private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
@@ -78,6 +91,18 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
             WidgetPrefs.resetWidgetDayOffset(context, appWidgetId);
             renderWidget(context, manager, appWidgetId, null);
             notifyLegacyListChanged(context, manager, appWidgetId);
+        } else if (ACTION_ITEM_CLICK.equals(action)) {
+            String itemAction = intent.getStringExtra(EXTRA_ITEM_ACTION);
+            if (ITEM_ACTION_TOGGLE_FAV.equals(itemAction) && FavoriteDishPrefs.isPatchEnabled(context)) {
+                String dishName = intent.getStringExtra(EXTRA_DISH_NAME);
+                if (dishName != null && !dishName.trim().isEmpty()) {
+                    FavoriteDishPrefs.toggleFavorite(context, dishName);
+                    refreshAllWidgetsFromCache(context);
+                    InAppMenuHighlighter.requestRefreshAll();
+                }
+            } else {
+                launchQuivrApp(context);
+            }
         } else if (ACTION_REFRESH.equals(action)) {
             int[] ids = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
                     ? new int[]{appWidgetId}
@@ -147,6 +172,12 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         QuivrGraphQLClient.FetchResult<MenuModels.RestaurantMenu> result =
                 QuivrGraphQLClient.fetchRestaurantMenu(context, restaurantId);
         if (result.data != null) {
+            if (FavoriteDishPrefs.isPatchEnabled(context)) {
+                for (MenuModels.DishItem d : result.data.dishes) {
+                    FavoriteDishPrefs.syncServerFavorite(context, d.name, d.favorite);
+                }
+                FavoriteDishNotifier.checkAndNotifyFromMenu(context, result.data, false);
+            }
             renderWidget(context, manager, appWidgetId, null);
             notifyLegacyListChanged(context, manager, appWidgetId);
         } else {
@@ -225,6 +256,11 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         // Build rows for the selected day
         String dailyHeader = WidgetResources.getString(context, "quivr_menu_widget_section_daily", "Daily menu");
         String fixedHeader = WidgetResources.getString(context, "quivr_menu_widget_section_fixed", "Fixed menu");
+        boolean favoritesEnabled = FavoriteDishPrefs.isPatchEnabled(context);
+        Set<String> favKeys = favoritesEnabled ? FavoriteDishPrefs.getFavoriteDishKeys(context) : null;
+        String favHeader = favoritesEnabled
+                ? WidgetResources.getString(context, "quivr_menu_widget_section_favorites", "★ Favorites")
+                : null;
         List<MenuModels.WidgetRow> dayRows = cachedMenu != null
                 ? MenuModels.buildRowsForDay(
                 cachedMenu,
@@ -232,7 +268,9 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
                 WidgetPrefs.getWidgetShowFixed(context, appWidgetId),
                 WidgetPrefs.getWidgetVeggieFirst(context, appWidgetId),
                 dailyHeader,
-                fixedHeader
+                fixedHeader,
+                favKeys,
+                favHeader
         )
                 : Collections.<MenuModels.WidgetRow>emptyList();
 
@@ -278,7 +316,11 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         PendingIntent launchAppPi = createLaunchAppPendingIntent(context, appWidgetId);
         views.setOnClickPendingIntent(headerId, launchAppPi);
         views.setOnClickPendingIntent(emptyId, launchAppPi);
-        views.setPendingIntentTemplate(listId, launchAppPi);
+        if (favoritesEnabled) {
+            views.setPendingIntentTemplate(listId, createItemActionTemplatePendingIntent(context, appWidgetId));
+        } else {
+            views.setPendingIntentTemplate(listId, launchAppPi);
+        }
 
         views.setOnClickPendingIntent(prevId, createActionPendingIntent(context, appWidgetId, ACTION_PREV_DAY, 1));
         views.setOnClickPendingIntent(nextId, createActionPendingIntent(context, appWidgetId, ACTION_NEXT_DAY, 2));
@@ -289,6 +331,7 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         manager.updateAppWidget(appWidgetId, views);
     }
 
+    @TargetApi(31)
     private static final class Api31CollectionBinder {
         static void bind(
                 Context context,
@@ -360,6 +403,35 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
+    }
+
+    private static PendingIntent createItemActionTemplatePendingIntent(Context context, int appWidgetId) {
+        Intent intent = new Intent(context, StudentMenuWidgetProvider.class);
+        intent.setAction(ACTION_ITEM_CLICK);
+        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 31) {
+            flags |= PendingIntent.FLAG_MUTABLE;
+        }
+        return PendingIntent.getBroadcast(
+                context,
+                appWidgetId * 16 + 7,
+                intent,
+                flags
+        );
+    }
+
+    private static void launchQuivrApp(Context context) {
+        Intent intent = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+        if (intent == null) {
+            intent = new Intent();
+            intent.setClassName(context.getPackageName(), "be.kulapp.mobile.MainActivity");
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        try {
+            context.startActivity(intent);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static PendingIntent createLaunchAppPendingIntent(Context context, int appWidgetId) {

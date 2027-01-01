@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quivr_fav_patch_marker">1</string>
+    <string name="quivr_fav_activity_title">Favorite Dishes</string>
+    <string name="quivr_fav_activity_subtitle">Favorited dishes are highlighted at the top of the menu in Quivr and the widget</string>
+    <string name="quivr_fav_notif_section_title">Daily alerts</string>
+    <string name="quivr_fav_notif_switch_label">Notify when favorite restaurant serves a favorited dish today</string>
+    <string name="quivr_fav_notif_time_label">Daily check time</string>
+    <string name="quivr_fav_perm_missing">Notification permission is not granted. Allow notifications to receive favorite dish alerts.</string>
+    <string name="quivr_fav_grant_perm">Allow notifications</string>
+    <string name="quivr_fav_no_resto_hint">No favorite restaurant synced yet. Long-press a restaurant in Quivr to set your favorite restaurant.</string>
+    <string name="quivr_fav_resto_label">Favorite restaurant: %s</string>
+    <string name="quivr_fav_check_now">Check today\'s menu now</string>
+    <string name="quivr_fav_check_no_favorites">Add at least one favorite dish first.</string>
+    <string name="quivr_fav_check_no_resto">Set a favorite restaurant in Quivr first.</string>
+    <string name="quivr_fav_check_found">Favorite dish found today! Notification sent.</string>
+    <string name="quivr_fav_check_none">None of your favorite dishes are on today\'s menu.</string>
+    <string name="quivr_fav_list_section_title">Saved favorite dishes</string>
+    <string name="quivr_fav_add_hint">Add dish name…</string>
+    <string name="quivr_fav_add_btn">Add</string>
+    <string name="quivr_fav_empty_list">No favorite dishes yet. Tap any dish in Quivr and press the heart icon, or tap the star on a widget item.</string>
+    <string name="quivr_fav_close">Done</string>
+    <string name="quivr_fav_cd_remove">Remove favorite dish</string>
+    <string name="quivr_fav_notif_channel_name">Favorite dishes</string>
+    <string name="quivr_fav_notif_channel_desc">Alerts when your favorite restaurant serves a favorited dish today</string>
+    <string name="quivr_fav_notif_title_single">Favorite dish at %s!</string>
+    <string name="quivr_fav_notif_title_multi">%1$d favorite dishes at %2$s!</string>
+    <string name="quivr_fav_notif_action_manage">Manage</string>
+    <string name="quivr_fav_notif_action_mute">Turn off</string>
+    <string name="quivr_fav_notif_disabled_toast">Favorite dish alerts turned off</string>
+    <string name="quivr_fav_notif_perm_title">Favorite dishes</string>
+    <string name="quivr_fav_notif_perm_explanation">Receive a notification when your favorite restaurant serves a favorited dish today.</string>
+    <string name="quivr_fav_shortcut_short">Favorite dishes</string>
+    <string name="quivr_fav_shortcut_long">Favorite dishes &amp; alerts</string>
+</resources>
