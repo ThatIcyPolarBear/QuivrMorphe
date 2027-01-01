@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/ThatIcyPolarBear/QuivrMorphe/compare/v1.0.1...v1.0.2) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* Render widget dish list on Android 12+ and export RemoteViewsService ([4b1c75c](https://github.com/ThatIcyPolarBear/QuivrMorphe/commit/4b1c75c2f5324b93fc1ea0469925104e8a1bed38))
+
 ## [1.0.2-dev.1](https://github.com/ThatIcyPolarBear/QuivrMorphe/compare/v1.0.1...v1.0.2-dev.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
