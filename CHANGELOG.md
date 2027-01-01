@@ -1,3 +1,9 @@
+## [1.1.0-dev.1](https://github.com/ThatIcyPolarBear/QuivrMorphe/compare/v1.0.2...v1.1.0-dev.1) (2027-01-01)
+
+### ✨ New Features
+
+* Add Favorite menu items patch for app and widget ([21d0d86](https://github.com/ThatIcyPolarBear/QuivrMorphe/commit/21d0d86883ab3283b7f5012258be79869a82c677))
+
 ## [1.0.2](https://github.com/ThatIcyPolarBear/QuivrMorphe/compare/v1.0.1...v1.0.2) (2027-01-01)
 
 ### 🐛 Bug Fixes
