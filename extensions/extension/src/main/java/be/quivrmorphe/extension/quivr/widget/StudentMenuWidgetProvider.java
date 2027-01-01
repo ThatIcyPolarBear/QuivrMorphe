@@ -7,11 +7,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -26,6 +28,7 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_NEXT_DAY = "be.quivrmorphe.quivr.ACTION_WIDGET_NEXT_DAY";
     public static final String ACTION_TODAY = "be.quivrmorphe.quivr.ACTION_WIDGET_TODAY";
 
+    private static final int MAX_INLINE_COLLECTION_ITEMS = 60;
     private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
 
     @Override
@@ -66,15 +69,15 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         if (ACTION_PREV_DAY.equals(action) && appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             WidgetPrefs.adjustWidgetDayOffset(context, appWidgetId, -1);
             renderWidget(context, manager, appWidgetId, null);
-            notifyListChanged(context, manager, appWidgetId);
+            notifyLegacyListChanged(context, manager, appWidgetId);
         } else if (ACTION_NEXT_DAY.equals(action) && appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             WidgetPrefs.adjustWidgetDayOffset(context, appWidgetId, 1);
             renderWidget(context, manager, appWidgetId, null);
-            notifyListChanged(context, manager, appWidgetId);
+            notifyLegacyListChanged(context, manager, appWidgetId);
         } else if (ACTION_TODAY.equals(action) && appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
             WidgetPrefs.resetWidgetDayOffset(context, appWidgetId);
             renderWidget(context, manager, appWidgetId, null);
-            notifyListChanged(context, manager, appWidgetId);
+            notifyLegacyListChanged(context, manager, appWidgetId);
         } else if (ACTION_REFRESH.equals(action)) {
             int[] ids = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
                     ? new int[]{appWidgetId}
@@ -97,7 +100,7 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         int[] ids = getAllWidgetIds(context);
         for (int id : ids) {
             renderWidget(context, manager, id, null);
-            notifyListChanged(context, manager, id);
+            notifyLegacyListChanged(context, manager, id);
         }
     }
 
@@ -105,7 +108,7 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         final Context appCtx = context.getApplicationContext();
         final AppWidgetManager manager = AppWidgetManager.getInstance(appCtx);
         renderWidget(appCtx, manager, appWidgetId, null);
-        notifyListChanged(appCtx, manager, appWidgetId);
+        notifyLegacyListChanged(appCtx, manager, appWidgetId);
 
         EXECUTOR.execute(new Runnable() {
             @Override
@@ -145,7 +148,7 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
                 QuivrGraphQLClient.fetchRestaurantMenu(context, restaurantId);
         if (result.data != null) {
             renderWidget(context, manager, appWidgetId, null);
-            notifyListChanged(context, manager, appWidgetId);
+            notifyLegacyListChanged(context, manager, appWidgetId);
         } else {
             String statusMsg = null;
             MenuModels.RestaurantMenu cached = WidgetPrefs.getCachedRestaurantMenu(context, restaurantId);
@@ -199,7 +202,7 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(titleId, restaurantName);
         views.setTextViewText(dateId, formatDayLabel(context, selectedCal, dayOffset));
 
-        // Opening hours subtitle
+        // Opening hours subtitle — hide cleanly when the restaurant does not publish hours.
         String hours = "";
         if (cachedMenu != null) {
             hours = cachedMenu.info.getOpeningHoursForDate(isoDate);
@@ -215,15 +218,23 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         if (!hours.isEmpty()) {
             views.setTextViewText(subtitleId, hours);
             views.setViewVisibility(subtitleId, View.VISIBLE);
-        } else if (cachedMenu != null) {
-            views.setTextViewText(
-                    subtitleId,
-                    WidgetResources.getString(context, "quivr_menu_widget_closed_or_unknown", "Opening hours unavailable")
-            );
-            views.setViewVisibility(subtitleId, View.VISIBLE);
         } else {
             views.setViewVisibility(subtitleId, View.GONE);
         }
+
+        // Build rows for the selected day
+        String dailyHeader = WidgetResources.getString(context, "quivr_menu_widget_section_daily", "Daily menu");
+        String fixedHeader = WidgetResources.getString(context, "quivr_menu_widget_section_fixed", "Fixed menu");
+        List<MenuModels.WidgetRow> dayRows = cachedMenu != null
+                ? MenuModels.buildRowsForDay(
+                cachedMenu,
+                isoDate,
+                WidgetPrefs.getWidgetShowFixed(context, appWidgetId),
+                WidgetPrefs.getWidgetVeggieFirst(context, appWidgetId),
+                dailyHeader,
+                fixedHeader
+        )
+                : Collections.<MenuModels.WidgetRow>emptyList();
 
         // Empty state message
         String emptyMessage;
@@ -243,26 +254,24 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
             );
         } else if (cachedMenu == null) {
             emptyMessage = WidgetResources.getString(context, "quivr_menu_widget_loading", "Loading menu…");
+        } else if (dayRows.isEmpty()) {
+            emptyMessage = WidgetResources.getString(context, "quivr_menu_widget_no_dishes", "No menu available for this day.");
         } else {
-            List<MenuModels.WidgetRow> dayRows = MenuModels.buildRowsForDay(
-                    cachedMenu,
-                    isoDate,
-                    WidgetPrefs.getWidgetShowFixed(context, appWidgetId),
-                    WidgetPrefs.getWidgetVeggieFirst(context, appWidgetId),
-                    "",
-                    ""
-            );
-            emptyMessage = dayRows.isEmpty()
-                    ? WidgetResources.getString(context, "quivr_menu_widget_no_dishes", "No menu available for this day.")
-                    : "";
+            emptyMessage = "";
         }
         views.setTextViewText(emptyId, emptyMessage);
 
-        // Bind scrollable ListView adapter
-        Intent serviceIntent = new Intent(context, StudentMenuRemoteViewsService.class);
-        serviceIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
-        serviceIntent.setData(Uri.parse(serviceIntent.toUri(Intent.URI_INTENT_SCHEME)));
-        views.setRemoteAdapter(listId, serviceIntent);
+        // Bind scrollable ListView adapter:
+        // On Android 12+ (API 31+), push RemoteCollectionItems directly for instant, reliable
+        // rendering without RemoteViewsService IPC binding issues.
+        if (Build.VERSION.SDK_INT >= 31) {
+            Api31CollectionBinder.bind(context, views, listId, dayRows);
+        } else {
+            Intent serviceIntent = new Intent(context, StudentMenuRemoteViewsService.class);
+            serviceIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+            serviceIntent.setData(Uri.parse(serviceIntent.toUri(Intent.URI_INTENT_SCHEME)));
+            views.setRemoteAdapter(listId, serviceIntent);
+        }
         views.setEmptyView(listId, emptyId);
 
         // Wire click handlers
@@ -280,7 +289,34 @@ public class StudentMenuWidgetProvider extends AppWidgetProvider {
         manager.updateAppWidget(appWidgetId, views);
     }
 
-    private static void notifyListChanged(Context context, AppWidgetManager manager, int appWidgetId) {
+    private static final class Api31CollectionBinder {
+        static void bind(
+                Context context,
+                RemoteViews views,
+                int listId,
+                List<MenuModels.WidgetRow> dayRows
+        ) {
+            RemoteViews.RemoteCollectionItems.Builder builder =
+                    new RemoteViews.RemoteCollectionItems.Builder()
+                            .setHasStableIds(true)
+                            .setViewTypeCount(2);
+
+            int count = Math.min(dayRows.size(), MAX_INLINE_COLLECTION_ITEMS);
+            for (int i = 0; i < count; i++) {
+                MenuModels.WidgetRow row = dayRows.get(i);
+                builder.addItem(
+                        StudentMenuRemoteViewsService.getRowStableId(row, i),
+                        StudentMenuRemoteViewsService.buildRowRemoteView(context, row)
+                );
+            }
+            views.setRemoteAdapter(listId, builder.build());
+        }
+    }
+
+    private static void notifyLegacyListChanged(Context context, AppWidgetManager manager, int appWidgetId) {
+        if (Build.VERSION.SDK_INT >= 31) {
+            return;
+        }
         int listId = WidgetResources.id(context, "quivr_widget_list");
         if (listId != 0) {
             manager.notifyAppWidgetViewDataChanged(appWidgetId, listId);

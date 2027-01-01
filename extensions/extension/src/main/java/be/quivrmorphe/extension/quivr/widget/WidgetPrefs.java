@@ -243,7 +243,7 @@ public final class WidgetPrefs {
 
     public static int adjustWidgetDayOffset(Context context, int appWidgetId, int delta) {
         int current = getWidgetDayOffset(context, appWidgetId);
-        int updated = Math.max(-1, Math.min(6, current + delta));
+        int updated = Math.max(-1, Math.min(10, current + delta));
         prefs(context).edit()
                 .putInt(PREFIX_WIDGET_DAY_OFFSET + appWidgetId, updated)
                 .putString(PREFIX_WIDGET_DAY_STAMP + appWidgetId, todayStamp())
